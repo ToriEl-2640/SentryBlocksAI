@@ -1,12 +1,18 @@
+import os
+
 import requests
 
-COINBASE_API_KEY = "your_api_key_here"
-headers = {"Authorization": f"Bearer {COINBASE_API_KEY}"}
+COINBASE_API_KEY = os.environ.get("COINBASE_API_KEY", "")
+
 
 def get_user_wallet_balance():
+    if not COINBASE_API_KEY:
+        raise RuntimeError("COINBASE_API_KEY environment variable is not set")
     url = "https://api.coinbase.com/v2/accounts"
-    response = requests.get(url, headers=headers)
+    headers = {"Authorization": f"Bearer {COINBASE_API_KEY}"}
+    response = requests.get(url, headers=headers, timeout=10)
     return response.json()
 
-# Example usage
-print(get_user_wallet_balance())
+
+if __name__ == "__main__":
+    print(get_user_wallet_balance())
